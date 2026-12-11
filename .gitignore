@@ -1,0 +1,16 @@
+# Entornos virtuales
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Base de datos local (se crea sola al iniciar el backend)
+backend/libreria.db
+
+# Configuracion de editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
