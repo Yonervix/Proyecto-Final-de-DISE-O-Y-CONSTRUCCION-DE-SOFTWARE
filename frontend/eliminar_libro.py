@@ -1,4 +1,4 @@
-import tkinter as tk
+﻿import tkinter as tk
 from tkinter import messagebox
 
 from conexion import obtener, eliminar
@@ -7,32 +7,58 @@ from conexion import obtener, eliminar
 def eliminar_libro(inicio):
     ventana = tk.Toplevel(inicio)
     ventana.title("Eliminar Libro")
-    ventana.geometry("620x470")
-    ventana.config(bg="white")
+    ventana.geometry("660x520")
+    ventana.config(bg="#F6F8F7")
     ventana.resizable(False, False)
 
     tk.Label(
         ventana,
-        text="Eliminar Libro",
-        bg="white",
-        fg="green",
-        font=("Arial", 18, "bold")
-    ).pack(pady=10)
+        text="Eliminar libro",
+        bg="#F6F8F7",
+        fg="#1E6F5C",
+        font=("Segoe UI", 20, "bold")
+    ).pack(pady=(18, 4))
 
     tk.Label(
         ventana,
-        text="Seleccione un libro de la lista:",
-        bg="white",
-        fg="black",
-        font=("Arial", 11)
-    ).pack(pady=(0, 5))
+        text="Selecciona un libro de la lista y pulsa Eliminar.",
+        bg="#F6F8F7",
+        fg="#4B5563",
+        font=("Segoe UI", 10)
+    ).pack(pady=(0, 10))
 
-    # Lista donde se muestran los libros (Id | Titulo | Autor)
-    lista = tk.Listbox(ventana, font=("Courier", 11), height=12)
-    lista.pack(padx=20, pady=5, fill="both", expand=True)
+    marco_lista = tk.Frame(ventana, bg="#F6F8F7")
+    marco_lista.pack(padx=24, fill="both", expand=True)
+
+    lista = tk.Listbox(
+        marco_lista,
+        font=("Consolas", 11),
+        height=12,
+        bg="white",
+        fg="#1F2937",
+        selectbackground="#F9DADA",
+        selectforeground="#1F2937",
+        highlightthickness=1,
+        highlightbackground="#C9D6D2",
+        bd=0
+    )
+    lista.pack(side="left", fill="both", expand=True)
+
+    scroll = tk.Scrollbar(marco_lista, orient="vertical", command=lista.yview)
+    scroll.pack(side="right", fill="y")
+    lista.config(yscrollcommand=scroll.set)
 
     # Aqui se guardan los libros que llegan de la API
     libros = []
+
+    lbl_total = tk.Label(
+        ventana,
+        text="Total de libros: 0",
+        bg="#F6F8F7",
+        fg="#4B5563",
+        font=("Segoe UI", 10)
+    )
+    lbl_total.pack(pady=(8, 0))
 
     def cargar():
         # Pedir los libros al backend
@@ -42,16 +68,16 @@ def eliminar_libro(inicio):
         lista.delete(0, tk.END)
 
         if isinstance(respuesta, dict) and "error" in respuesta:
+            lbl_total.config(text="Total de libros: 0")
             messagebox.showerror("Error", respuesta["error"], parent=ventana)
             return
 
         # Mostrar cada libro en la lista
         for libro in respuesta:
             libros.append(libro)
-            lista.insert(
-                tk.END,
-                str(libro["Id"]) + " | " + libro["Titulo"] + " | " + libro["Autor"]
-            )
+            lista.insert(tk.END, f'{libro["Id"]}  |  {libro["Titulo"]}  |  {libro["Autor"]}')
+
+        lbl_total.config(text=f"Total de libros: {len(respuesta)}")
 
     def borrar():
         # Saber que libro se selecciono en la lista
@@ -60,7 +86,7 @@ def eliminar_libro(inicio):
         if not seleccion:
             messagebox.showwarning(
                 "Aviso",
-                "Seleccione un libro de la lista",
+                "Selecciona un libro de la lista.",
                 parent=ventana
             )
             return
@@ -69,8 +95,8 @@ def eliminar_libro(inicio):
 
         # Pedir confirmacion antes de eliminar
         confirmar = messagebox.askyesno(
-            "Eliminar",
-            "¿Eliminar el libro '" + libro["Titulo"] + "'?",
+            "Confirmar eliminacion",
+            f"¿Eliminar el libro '{libro['Titulo']}'?\n\nEsta accion no se puede deshacer.",
             parent=ventana
         )
 
@@ -84,36 +110,46 @@ def eliminar_libro(inicio):
             return
 
         messagebox.showinfo(
-            "Libro",
-            respuesta.get("mensaje", "Libro eliminado"),
+            "Libro eliminado",
+            respuesta.get("mensaje", "Libro eliminado correctamente."),
             parent=ventana
         )
 
-        # Refrescar la lista sin el libro eliminado
+        # Refrescar la lista (queda limpia, sin la seleccion anterior)
         cargar()
 
-    botones = tk.Frame(ventana, bg="white")
-    botones.pack(pady=15)
+    botones = tk.Frame(ventana, bg="#F6F8F7")
+    botones.pack(pady=16)
 
     tk.Button(
         botones,
         text="Eliminar",
         command=borrar,
-        bg="white",
-        fg="red",
-        font=("Arial", 12, "bold"),
-        width=12
-    ).pack(side="left", padx=5)
+        bg="#C94A4A",
+        fg="white",
+        activebackground="#B23B3B",
+        activeforeground="white",
+        font=("Segoe UI", 11, "bold"),
+        width=12,
+        bd=0,
+        pady=6,
+        cursor="hand2"
+    ).pack(side="left", padx=6)
 
     tk.Button(
         botones,
-        text="Salir",
+        text="Cerrar",
         command=ventana.destroy,
         bg="white",
-        fg="black",
-        font=("Arial", 12, "bold"),
-        width=12
-    ).pack(side="left", padx=5)
+        fg="#1F2937",
+        activebackground="#F0F0F0",
+        font=("Segoe UI", 11),
+        width=10,
+        bd=1,
+        relief="solid",
+        pady=5,
+        cursor="hand2"
+    ).pack(side="left", padx=6)
 
     # Cargar la lista al abrir la ventana
     cargar()

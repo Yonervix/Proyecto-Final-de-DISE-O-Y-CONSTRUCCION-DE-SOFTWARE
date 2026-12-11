@@ -1,4 +1,4 @@
-import tkinter as tk
+﻿import tkinter as tk
 from tkinter import messagebox
 
 from conexion import obtener, actualizar
@@ -7,29 +7,46 @@ from conexion import obtener, actualizar
 def editar_libro(inicio):
     ventana = tk.Toplevel(inicio)
     ventana.title("Editar Libro")
-    ventana.geometry("620x540")
-    ventana.config(bg="white")
+    ventana.geometry("660x600")
+    ventana.config(bg="#F6F8F7")
     ventana.resizable(False, False)
 
     tk.Label(
         ventana,
-        text="Editar Libro",
-        bg="white",
-        fg="green",
-        font=("Arial", 18, "bold")
-    ).pack(pady=10)
+        text="Editar libro",
+        bg="#F6F8F7",
+        fg="#1E6F5C",
+        font=("Segoe UI", 20, "bold")
+    ).pack(pady=(18, 4))
 
     tk.Label(
         ventana,
-        text="Seleccione un libro de la lista:",
-        bg="white",
-        fg="black",
-        font=("Arial", 11)
-    ).pack(pady=(0, 5))
+        text="Selecciona un libro de la lista, cambia los datos y pulsa Guardar cambios.",
+        bg="#F6F8F7",
+        fg="#4B5563",
+        font=("Segoe UI", 10)
+    ).pack(pady=(0, 10))
 
-    # Lista donde se muestran los libros (Id | Titulo | Autor)
-    lista = tk.Listbox(ventana, font=("Courier", 11), height=8)
-    lista.pack(padx=20, fill="x")
+    marco_lista = tk.Frame(ventana, bg="#F6F8F7")
+    marco_lista.pack(padx=24, fill="x")
+
+    lista = tk.Listbox(
+        marco_lista,
+        font=("Consolas", 11),
+        height=9,
+        bg="white",
+        fg="#1F2937",
+        selectbackground="#D7EFE8",
+        selectforeground="#1F2937",
+        highlightthickness=1,
+        highlightbackground="#C9D6D2",
+        bd=0
+    )
+    lista.pack(side="left", fill="both", expand=True)
+
+    scroll = tk.Scrollbar(marco_lista, orient="vertical", command=lista.yview)
+    scroll.pack(side="right", fill="y")
+    lista.config(yscrollcommand=scroll.set)
 
     # Aqui se guardan los libros que llegan de la API
     libros = []
@@ -37,27 +54,36 @@ def editar_libro(inicio):
     # Id del libro que se esta editando (None si no hay seleccion)
     libro_actual = {"id": None}
 
-    tk.Label(
-        ventana,
-        text="Título:",
-        bg="white",
-        fg="black",
-        font=("Arial", 13, "bold")
-    ).pack(pady=(10, 2))
-
-    txt_titulo = tk.Entry(ventana, width=40, font=("Arial", 13))
-    txt_titulo.pack(pady=5)
+    formulario = tk.Frame(ventana, bg="#F6F8F7")
+    formulario.pack(padx=30, pady=(12, 0), fill="x")
 
     tk.Label(
-        ventana,
+        formulario,
+        text="Titulo:",
+        bg="#F6F8F7",
+        fg="#1F2937",
+        font=("Segoe UI", 11, "bold")
+    ).pack(anchor="w", pady=(6, 2))
+
+    txt_titulo = tk.Entry(formulario, width=40, font=("Segoe UI", 12), bd=1, relief="solid")
+    txt_titulo.pack(fill="x", ipady=4)
+
+    tk.Label(
+        formulario,
         text="Autor:",
-        bg="white",
-        fg="black",
-        font=("Arial", 13, "bold")
-    ).pack(pady=(5, 2))
+        bg="#F6F8F7",
+        fg="#1F2937",
+        font=("Segoe UI", 11, "bold")
+    ).pack(anchor="w", pady=(10, 2))
 
-    txt_autor = tk.Entry(ventana, width=40, font=("Arial", 13))
-    txt_autor.pack(pady=5)
+    txt_autor = tk.Entry(formulario, width=40, font=("Segoe UI", 12), bd=1, relief="solid")
+    txt_autor.pack(fill="x", ipady=4)
+
+    def limpiar_campos():
+        libro_actual["id"] = None
+        txt_titulo.delete(0, tk.END)
+        txt_autor.delete(0, tk.END)
+        lista.selection_clear(0, tk.END)
 
     def cargar():
         # Pedir los libros al backend
@@ -65,6 +91,7 @@ def editar_libro(inicio):
 
         libros.clear()
         lista.delete(0, tk.END)
+        limpiar_campos()
 
         if isinstance(respuesta, dict) and "error" in respuesta:
             messagebox.showerror("Error", respuesta["error"], parent=ventana)
@@ -73,15 +100,11 @@ def editar_libro(inicio):
         # Mostrar cada libro en la lista
         for libro in respuesta:
             libros.append(libro)
-            lista.insert(
-                tk.END,
-                str(libro["Id"]) + " | " + libro["Titulo"] + " | " + libro["Autor"]
-            )
+            lista.insert(tk.END, f'{libro["Id"]}  |  {libro["Titulo"]}  |  {libro["Autor"]}')
 
     def seleccionar(evento):
         # Saber que libro se selecciono en la lista
         seleccion = lista.curselection()
-
         if not seleccion:
             return
 
@@ -100,7 +123,7 @@ def editar_libro(inicio):
         if libro_actual["id"] is None:
             messagebox.showwarning(
                 "Aviso",
-                "Seleccione un libro de la lista",
+                "Selecciona un libro de la lista.",
                 parent=ventana
             )
             return
@@ -111,7 +134,7 @@ def editar_libro(inicio):
         if not titulo or not autor:
             messagebox.showwarning(
                 "Datos incompletos",
-                "Título y autor son obligatorios",
+                "Titulo y autor son obligatorios.",
                 parent=ventana
             )
             return
@@ -126,36 +149,61 @@ def editar_libro(inicio):
             return
 
         messagebox.showinfo(
-            "Libro",
-            respuesta.get("mensaje", "Libro actualizado"),
+            "Libro actualizado",
+            respuesta.get("mensaje", "Libro actualizado correctamente."),
             parent=ventana
         )
 
-        # Refrescar la lista con los datos nuevos
+        # Refrescar la lista y limpiar campos
         cargar()
 
-    botones = tk.Frame(ventana, bg="white")
-    botones.pack(pady=15)
+    botones = tk.Frame(ventana, bg="#F6F8F7")
+    botones.pack(pady=18)
 
     tk.Button(
         botones,
-        text="Guardar",
+        text="Guardar cambios",
         command=guardar,
-        bg="white",
-        fg="green",
-        font=("Arial", 12, "bold"),
-        width=12
-    ).pack(side="left", padx=5)
+        bg="#1E6F5C",
+        fg="white",
+        activebackground="#195C4D",
+        activeforeground="white",
+        font=("Segoe UI", 11, "bold"),
+        width=14,
+        bd=0,
+        pady=6,
+        cursor="hand2"
+    ).pack(side="left", padx=6)
 
     tk.Button(
         botones,
-        text="Salir",
+        text="Limpiar",
+        command=limpiar_campos,
+        bg="white",
+        fg="#1F2937",
+        activebackground="#F0F0F0",
+        font=("Segoe UI", 11),
+        width=10,
+        bd=1,
+        relief="solid",
+        pady=5,
+        cursor="hand2"
+    ).pack(side="left", padx=6)
+
+    tk.Button(
+        botones,
+        text="Cerrar",
         command=ventana.destroy,
         bg="white",
-        fg="red",
-        font=("Arial", 12, "bold"),
-        width=12
-    ).pack(side="left", padx=5)
+        fg="#1F2937",
+        activebackground="#F0F0F0",
+        font=("Segoe UI", 11),
+        width=10,
+        bd=1,
+        relief="solid",
+        pady=5,
+        cursor="hand2"
+    ).pack(side="left", padx=6)
 
     # Cargar la lista al abrir la ventana
     cargar()
